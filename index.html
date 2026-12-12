@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valorant Range - Bot Arena</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Top HUD -->
+  <div id="top-hud">
+    <div class="stat-box">MODE: <span id="mode-label">PRACTICE (NO TIMER)</span></div>
+    <div class="stat-box">KILLS: <span id="score">0</span></div>
+    <div class="stat-box" id="timer-box">TIME: <span id="timer">∞</span></div>
+  </div>
+
+  <!-- Controls Hint -->
+  <div id="controls-hint">
+    [WASD] Move &nbsp;|&nbsp; [Left Click] Shoot &nbsp;|&nbsp; [Right Click] ADS/Scope &nbsp;|&nbsp; [R] Reload &nbsp;|&nbsp; [B] Weapon Shop
+  </div>
+
+  <!-- Bottom-Right Weapon & Ammo HUD -->
+  <div id="weapon-hud">
+    <div id="weapon-name">VANDAL</div>
+    <div id="ammo-display"><span id="ammo">25</span> / <span id="mag-size">25</span></div>
+  </div>
+
+  <!-- Crosshair & Hitmarker -->
+  <div id="crosshair"></div>
+  <div id="hitmarker">✕</div>
+  <div id="scope-overlay"></div>
+
+  <!-- Start / Pointer Lock Prompt -->
+  <div id="lock-banner">Click anywhere to lock mouse &amp; start shooting</div>
+
+  <!-- Weapon & Mode Shop Menu (Press B) -->
+  <div id="shop-modal" class="hidden">
+    <div class="shop-panel">
+      <div class="shop-header">
+        <h2>THE RANGE // ARMORY &amp; DRILL SETTINGS</h2>
+        <button id="close-shop">ESC / B to Close</button>
+      </div>
+
+      <div class="shop-section">
+        <h3>1. SELECT TRAINING MODE</h3>
+        <div class="btn-row">
+          <button class="mode-btn active" data-mode="practice">
+            <strong>PRACTICE (NO TIMER)</strong>
+            <span>Endless bots, warm up freely</span>
+          </button>
+          <button class="mode-btn" data-mode="timed">
+            <strong>TIMED DRILL (30 SECONDS)</strong>
+            <span>Eliminate as many bots as possible in 30s</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-section">
+        <h3>2. SELECT WEAPON</h3>
+        <div class="weapon-grid">
+          <button class="weapon-btn" data-weapon="classic">
+            <span class="tag">SIDEARM</span>
+            <strong>CLASSIC</strong>
+            <span>Semi-Auto • 12 Mag • Low Recoil</span>
+          </button>
+          <button class="weapon-btn active" data-weapon="vandal">
+            <span class="tag">RIFLE</span>
+            <strong>VANDAL</strong>
+            <span>Full-Auto • 25 Mag • 1-Tap Headshot</span>
+          </button>
+          <button class="weapon-btn" data-weapon="operator">
+            <span class="tag">SNIPER</span>
+            <strong>OPERATOR</strong>
+            <span>Bolt-Action • 5 Mag • 1-Shot Body/Head + Scope</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
