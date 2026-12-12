@@ -305,9 +305,11 @@ for (let i = 0; i < 5; i++) {
   respawnBot(b);
 }
 
-// --- GAME MODES (PRACTICE VS TIMED 30S) ---
+// --- GAME MODES (PRACTICE VS TIMED 30S) & SUMMARY ---
 let gameMode = 'practice';
 let score = 0;
+let shotsFired = 0;
+let shotsHit = 0;
 let timeLeft = 30;
 let timerInterval = null;
 let roundActive = true;
@@ -316,13 +318,34 @@ const scoreEl = document.getElementById('score');
 const timerEl = document.getElementById('timer');
 const modeLabelEl = document.getElementById('mode-label');
 
+const summaryModal = document.getElementById('summary-modal');
+const summaryKillsEl = document.getElementById('summary-kills');
+const summaryAccuracyEl = document.getElementById('summary-accuracy');
+const summaryShotsEl = document.getElementById('summary-shots');
+
+function openSummaryModal() {
+  const accuracy = shotsFired > 0 ? ((shotsHit / shotsFired) * 100).toFixed(1) : '0.0';
+  summaryKillsEl.textContent = String(score);
+  summaryAccuracyEl.textContent = `${accuracy}%`;
+  summaryShotsEl.textContent = `${shotsHit} / ${shotsFired}`;
+
+  isMouseDown = false;
+  setScope(false);
+  shopModal.classList.add('hidden');
+  summaryModal.classList.remove('hidden');
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+
 function setGameMode(mode) {
   sfx.unlock();
   gameMode = mode;
   clearInterval(timerInterval);
   score = 0;
+  shotsFired = 0;
+  shotsHit = 0;
   scoreEl.textContent = '0';
   roundActive = true;
+  summaryModal.classList.add('hidden');
   bots.forEach(respawnBot);
 
   document.querySelectorAll('.mode-btn').forEach((btn) => {
@@ -337,17 +360,28 @@ function setGameMode(mode) {
     timeLeft = 30;
     timerEl.textContent = `${timeLeft}s`;
     timerInterval = setInterval(() => {
-      if (!shopModal.classList.contains('hidden')) return;
+      if (!shopModal.classList.contains('hidden') || !summaryModal.classList.contains('hidden')) return;
       timeLeft -= 1;
       timerEl.textContent = `${timeLeft}s`;
       if (timeLeft <= 0) {
         clearInterval(timerInterval);
         roundActive = false;
-        timerEl.textContent = 'DONE! (Press B to restart)';
+        timerEl.textContent = '0s';
+        openSummaryModal();
       }
     }, 1000);
   }
 }
+
+document.getElementById('restart-drill-btn').addEventListener('click', () => {
+  setGameMode('timed');
+  renderer.domElement.requestPointerLock();
+});
+
+document.getElementById('summary-shop-btn').addEventListener('click', () => {
+  summaryModal.classList.add('hidden');
+  toggleShop(true);
+});
 
 // --- BOT STRAFING TOGGLE ---
 let botStrafeEnabled = false;
@@ -389,6 +423,7 @@ function shoot() {
 
   lastShotTime = now;
   ammo -= 1;
+  shotsFired += 1;
   updateAmmoUI();
   sfx.playGunshot(currentWeaponKey);
 
@@ -405,6 +440,7 @@ function shoot() {
     const dmg = isHead ? w.headDmg : w.bodyDmg;
 
     bot.hp -= dmg;
+    shotsHit += 1;
     showHitmarker(isHead);
     if (isHead) {
       sfx.playHeadshotBell();
@@ -437,6 +473,9 @@ const lockBanner = document.getElementById('lock-banner');
 
 function toggleShop(forceState) {
   sfx.unlock();
+  if (!summaryModal.classList.contains('hidden')) {
+    summaryModal.classList.add('hidden');
+  }
   const shouldOpen = forceState !== undefined ? forceState : shopModal.classList.contains('hidden');
   if (shouldOpen) {
     shopModal.classList.remove('hidden');
@@ -483,7 +522,7 @@ document.addEventListener('pointerlockchange', () => {
 
 renderer.domElement.addEventListener('mousedown', (e) => {
   sfx.unlock();
-  if (!shopModal.classList.contains('hidden')) return;
+  if (!shopModal.classList.contains('hidden') || !summaryModal.classList.contains('hidden')) return;
   if (document.pointerLockElement !== renderer.domElement) {
     renderer.domElement.requestPointerLock();
     return;
@@ -525,7 +564,7 @@ function animate() {
   }
 
   // Strafe bots left and right inside arena bounds
-  if (botStrafeEnabled && roundActive && shopModal.classList.contains('hidden')) {
+  if (botStrafeEnabled && roundActive && shopModal.classList.contains('hidden') && summaryModal.classList.contains('hidden')) {
     const minBotX = -10.5;
     const maxBotX = 10.5;
     for (const bot of bots) {

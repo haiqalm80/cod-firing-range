@@ -258,3 +258,40 @@ body {
   font-size: 12px;
   color: #a9b6c4;
 }
+
+/* Timed Drill Summary Modal */
+#summary-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 16, 24, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 35;
+}
+
+#summary-modal.hidden {
+  display: none;
+}
+
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.summary-card {
+  background: #1f2d3a;
+  border: 1px solid #324456;
+  border-bottom: 3px solid #00e5ff;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summary-card strong {
+  font-size: 24px;
+  color: #ece8e1;
+}

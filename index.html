@@ -95,6 +95,39 @@
     </div>
   </div>
 
+  <!-- Timed Drill Summary Modal -->
+  <div id="summary-modal" class="hidden">
+    <div class="shop-panel summary-panel">
+      <div class="shop-header">
+        <h2>30s DRILL COMPLETE // SUMMARY</h2>
+      </div>
+      <div class="summary-stats">
+        <div class="summary-card">
+          <span class="tag">FINAL KILLS</span>
+          <strong id="summary-kills">0</strong>
+        </div>
+        <div class="summary-card">
+          <span class="tag">ACCURACY</span>
+          <strong id="summary-accuracy">0.0%</strong>
+        </div>
+        <div class="summary-card">
+          <span class="tag">HITS / SHOTS</span>
+          <strong id="summary-shots">0 / 0</strong>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="restart-drill-btn" class="mode-btn active">
+          <strong>RESTART DRILL</strong>
+          <span>Reset timer to 30s and lock mouse</span>
+        </button>
+        <button id="summary-shop-btn" class="mode-btn">
+          <strong>OPEN SHOP / CHANGE MODE</strong>
+          <span>Switch weapon or return to Practice</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="main.js"></script>
 </body>
 </html>
