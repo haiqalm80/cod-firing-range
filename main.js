@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sfx } from './sound.js';
 
 // --- SCENE & CAMERA ---
 const scene = new THREE.Scene();
@@ -129,6 +130,7 @@ gunGroup.position.set(0.32, -0.28, -0.55);
 camera.add(gunGroup);
 
 function equipWeapon(key) {
+  sfx.unlock();
   currentWeaponKey = key;
   const w = WEAPONS[key];
   ammo = w.magSize;
@@ -159,6 +161,7 @@ function reloadWeapon() {
   isReloading = true;
   setScope(false);
   updateAmmoUI();
+  sfx.playReload();
   setTimeout(() => {
     ammo = w.magSize;
     isReloading = false;
@@ -248,6 +251,7 @@ const timerEl = document.getElementById('timer');
 const modeLabelEl = document.getElementById('mode-label');
 
 function setGameMode(mode) {
+  sfx.unlock();
   gameMode = mode;
   clearInterval(timerInterval);
   score = 0;
@@ -305,6 +309,7 @@ function shoot() {
   lastShotTime = now;
   ammo -= 1;
   updateAmmoUI();
+  sfx.playGunshot(currentWeaponKey);
 
   // Gun kickback & camera recoil
   gunGroup.position.z = -0.43;
@@ -322,6 +327,11 @@ function shoot() {
 
     bot.hp -= dmg;
     showHitmarker(isHead);
+    if (isHead) {
+      sfx.playHeadshotBell();
+    } else {
+      sfx.playBodyHit();
+    }
 
     // Flash white on hit
     hitObj.material.color.setHex(0xffffff);
@@ -348,6 +358,7 @@ const shopModal = document.getElementById('shop-modal');
 const lockBanner = document.getElementById('lock-banner');
 
 function toggleShop(forceState) {
+  sfx.unlock();
   const shouldOpen = forceState !== undefined ? forceState : shopModal.classList.contains('hidden');
   if (shouldOpen) {
     shopModal.classList.remove('hidden');
@@ -371,6 +382,7 @@ document.querySelectorAll('.weapon-btn').forEach((btn) => {
 });
 
 window.addEventListener('keydown', (e) => {
+  sfx.unlock();
   keys[e.code] = true;
   if (e.code === 'KeyB') {
     toggleShop();
@@ -390,6 +402,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 
 renderer.domElement.addEventListener('mousedown', (e) => {
+  sfx.unlock();
   if (!shopModal.classList.contains('hidden')) return;
   if (document.pointerLockElement !== renderer.domElement) {
     renderer.domElement.requestPointerLock();
