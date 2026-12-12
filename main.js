@@ -3,8 +3,8 @@ import { sfx } from './sound.js';
 
 // --- SCENE & CAMERA ---
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87a8c4); // Bright Valorant Range sky tint
-scene.fog = new THREE.Fog(0x87a8c4, 25, 75);
+scene.background = new THREE.Color(0x1e293b); // Deep slate sky for high contrast
+scene.fog = new THREE.Fog(0x1e293b, 30, 80);
 
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 120);
 camera.position.set(0, 1.7, 9);
@@ -16,25 +16,24 @@ renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
 // --- LIGHTING ---
-scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.9));
-const sun = new THREE.DirectionalLight(0xfff5e4, 1.1);
+scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 0.95));
+const sun = new THREE.DirectionalLight(0xffffff, 1.25);
 sun.position.set(10, 20, 12);
 scene.add(sun);
 
-// --- ENCLOSED RANGE ROOM & SOLID COLLISION BOUNDS ---
-// Room dimensions: X from -12 to +12, Z from -18 to +12
-// Player booth barrier at Z = +4.5 so player stays in the shooting bay
+// --- ENCLOSED RANGE ROOM (HIGH-CONTRAST WALLS) & SOLID COLLISION ---
 const ROOM_BOUNDS = {
   minX: -11.2,
   maxX: 11.2,
-  minZ: 5.2,   // Cannot walk past the shooting bay counter into the bot pit
-  maxZ: 11.2   // Cannot walk through the back wall
+  minZ: 5.2,   // Cannot walk past shooting bay barrier into bot arena
+  maxZ: 11.2   // Cannot walk through rear wall
 };
 
-const wallMat = new THREE.MeshStandardMaterial({ color: 0xd8d3c8 });     // Warm sandstone concrete
-const trimMat = new THREE.MeshStandardMaterial({ color: 0x2b3540 });     // Dark slate trim
-const floorMat = new THREE.MeshStandardMaterial({ color: 0x56606b });    // Range concrete floor
-const accentMat = new THREE.MeshStandardMaterial({ color: 0xff4655 });   // Valorant red accent
+const wallMat = new THREE.MeshStandardMaterial({ color: 0x141920, roughness: 0.8 });   // Dark charcoal walls
+const trimLightMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });               // High-contrast light trim
+const trimCyanMat = new THREE.MeshStandardMaterial({ color: 0x00e5ff });                // Bright cyan contrast line
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x3b4450, roughness: 0.7 });   // Medium slate floor
+const accentRedMat = new THREE.MeshStandardMaterial({ color: 0xff4655 });               // Valorant red accent
 
 function addBox(w, h, d, x, y, z, mat) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -43,31 +42,39 @@ function addBox(w, h, d, x, y, z, mat) {
   return mesh;
 }
 
-// Floor & Roof (open-air middle like Valorant Range, covered booth)
+// Floor & Booth Ceiling
 addBox(24, 0.5, 30, 0, -0.25, -3, floorMat);
-addBox(24, 0.5, 9, 0, 5.2, 8, trimMat); // Booth ceiling
+addBox(24, 0.5, 9, 0, 5.2, 8, wallMat);
 
-// 4 Outer Walls (cannot pass through)
-addBox(24, 6, 0.8, 0, 3, -18, wallMat);   // Far back wall behind bots
-addBox(24, 6, 0.8, 0, 3, 12, wallMat);    // Rear wall behind player
+// 4 Solid Outer Walls
+addBox(24, 6, 0.8, 0, 3, -18, wallMat);   // Far back wall
+addBox(24, 6, 0.8, 0, 3, 12, wallMat);    // Rear wall
 addBox(0.8, 6, 30, -12, 3, -3, wallMat);  // Left wall
 addBox(0.8, 6, 30, 12, 3, -3, wallMat);   // Right wall
 
-// Red stripe & distance markers on walls
-addBox(23.5, 0.25, 0.85, 0, 1.2, -17.9, accentMat);
-addBox(0.85, 0.25, 29.5, -11.9, 1.2, -3, accentMat);
-addBox(0.85, 0.25, 29.5, 11.9, 1.2, -3, accentMat);
+// High-Contrast Wall Bands (Light top border + Cyan mid stripe + Red base)
+addBox(23.6, 0.35, 0.86, 0, 5.6, -17.9, trimLightMat);
+addBox(23.6, 0.22, 0.86, 0, 2.2, -17.9, trimCyanMat);
+addBox(23.6, 0.35, 0.86, 0, 0.4, -17.9, accentRedMat);
+
+addBox(0.86, 0.35, 29.6, -11.9, 5.6, -3, trimLightMat);
+addBox(0.86, 0.22, 29.6, -11.9, 2.2, -3, trimCyanMat);
+addBox(0.86, 0.35, 29.6, -11.9, 0.4, -3, accentRedMat);
+
+addBox(0.86, 0.35, 29.6, 11.9, 5.6, -3, trimLightMat);
+addBox(0.86, 0.22, 29.6, 11.9, 2.2, -3, trimCyanMat);
+addBox(0.86, 0.35, 29.6, 11.9, 0.4, -3, accentRedMat);
 
 // Shooting Bay Counter / Barrier (Z = 4.5)
-addBox(24, 1.05, 0.8, 0, 0.525, 4.5, trimMat);
-addBox(24, 0.12, 0.9, 0, 1.08, 4.5, accentMat);
+addBox(24, 1.05, 0.8, 0, 0.525, 4.5, wallMat);
+addBox(24, 0.14, 0.9, 0, 1.08, 4.5, trimCyanMat);
 
-// Distance lane lines on bot floor
+// Distance Lane Lines on Floor
 [-6, -11, -15].forEach((zPos) => {
-  addBox(22, 0.02, 0.12, 0, 0.01, zPos, accentMat);
+  addBox(22, 0.025, 0.14, 0, 0.012, zPos, trimLightMat);
 });
 
-// --- WEAPON DEFINITIONS & 3D VIEWMODEL ---
+// --- WEAPON DEFINITIONS & DETAILED VIEWMODELS ---
 const WEAPONS = {
   classic: {
     name: 'CLASSIC',
@@ -77,9 +84,7 @@ const WEAPONS = {
     headDmg: 78,
     bodyDmg: 26,
     recoil: 0.015,
-    zoomFov: 65,
-    color: 0x3a424d,
-    barrelLen: 0.45
+    zoomFov: 65
   },
   vandal: {
     name: 'VANDAL',
@@ -89,9 +94,7 @@ const WEAPONS = {
     headDmg: 160,
     bodyDmg: 40,
     recoil: 0.026,
-    zoomFov: 55,
-    color: 0x23272e,
-    barrelLen: 0.85
+    zoomFov: 55
   },
   operator: {
     name: 'OPERATOR',
@@ -101,9 +104,7 @@ const WEAPONS = {
     headDmg: 255,
     bodyDmg: 150,
     recoil: 0.075,
-    zoomFov: 28,
-    color: 0xb8333e,
-    barrelLen: 1.25
+    zoomFov: 28
   }
 };
 
@@ -114,20 +115,69 @@ let isScoped = false;
 let lastShotTime = 0;
 let isMouseDown = false;
 
-// First-person weapon mesh attached to camera
 const gunGroup = new THREE.Group();
-const gunBody = new THREE.Mesh(
-  new THREE.BoxGeometry(0.12, 0.16, 0.85),
-  new THREE.MeshStandardMaterial({ color: 0x23272e })
-);
-const gunAccent = new THREE.Mesh(
-  new THREE.BoxGeometry(0.125, 0.04, 0.5),
-  new THREE.MeshStandardMaterial({ color: 0xff4655 })
-);
-gunAccent.position.set(0, 0.06, 0);
-gunGroup.add(gunBody, gunAccent);
 gunGroup.position.set(0.32, -0.28, -0.55);
 camera.add(gunGroup);
+
+function clearGunGroup() {
+  while (gunGroup.children.length > 0) {
+    const child = gunGroup.children[0];
+    if (child.geometry) child.geometry.dispose();
+    gunGroup.remove(child);
+  }
+}
+
+function makeGunPart(w, h, d, x, y, z, hex, rx = 0) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshStandardMaterial({ color: hex, roughness: 0.4, metalness: 0.3 })
+  );
+  mesh.position.set(x, y, z);
+  mesh.rotation.x = rx;
+  gunGroup.add(mesh);
+  return mesh;
+}
+
+function buildWeaponModel(key) {
+  clearGunGroup();
+
+  if (key === 'classic') {
+    // Compact semi-auto pistol
+    makeGunPart(0.08, 0.11, 0.34, 0, 0.03, -0.05, 0x334155);     // Slide
+    makeGunPart(0.084, 0.025, 0.35, 0, 0.08, -0.05, 0x00e5ff);    // Top rail accent
+    makeGunPart(0.07, 0.16, 0.09, 0, -0.08, 0.07, 0x1e293b, 0.22); // Grip
+    makeGunPart(0.03, 0.03, 0.04, 0, 0.095, -0.2, 0xff4655);     // Front sight
+  } else if (key === 'vandal') {
+    // Full-auto assault rifle
+    makeGunPart(0.1, 0.12, 0.56, 0, 0.02, -0.08, 0x1e293b);      // Main receiver
+    makeGunPart(0.055, 0.055, 0.32, 0, 0.025, -0.46, 0x475569);   // Barrel
+    makeGunPart(0.09, 0.11, 0.28, 0, -0.01, 0.32, 0x334155);      // Stock
+    makeGunPart(0.065, 0.17, 0.08, 0, -0.11, -0.16, 0xff4655, -0.15); // Curved-style mag
+    makeGunPart(0.065, 0.14, 0.08, 0, -0.08, 0.08, 0x0f172a, 0.22);   // Pistol grip
+    makeGunPart(0.08, 0.025, 0.24, 0, 0.09, -0.06, 0x00e5ff);     // Optic rail
+  } else if (key === 'operator') {
+    // Heavy long-barrel sniper rifle + scope
+    makeGunPart(0.11, 0.13, 0.66, 0, 0.02, -0.06, 0x2a161b);      // Heavy receiver
+    makeGunPart(0.045, 0.045, 0.52, 0, 0.025, -0.62, 0x0f172a);   // Long sniper barrel
+    makeGunPart(0.095, 0.12, 0.32, 0, -0.01, 0.38, 0xff4655);      // Sniper stock
+    makeGunPart(0.07, 0.14, 0.08, 0, -0.09, -0.14, 0x1e293b);      // Magazine
+    makeGunPart(0.07, 0.13, 0.08, 0, -0.08, 0.12, 0x0f172a, 0.2);    // Grip
+
+    // Scope tube & rings
+    const scope = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.036, 0.036, 0.36, 14),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.25 })
+    );
+    scope.rotation.x = Math.PI / 2;
+    scope.position.set(0, 0.12, -0.08);
+    gunGroup.add(scope);
+
+    makeGunPart(0.08, 0.03, 0.03, 0, 0.095, -0.18, 0x00e5ff);
+    makeGunPart(0.08, 0.03, 0.03, 0, 0.095, 0.02, 0x00e5ff);
+  }
+}
+
+buildWeaponModel(currentWeaponKey);
 
 function equipWeapon(key) {
   sfx.unlock();
@@ -137,9 +187,7 @@ function equipWeapon(key) {
   isReloading = false;
   setScope(false);
 
-  gunBody.geometry.dispose();
-  gunBody.geometry = new THREE.BoxGeometry(0.12, 0.16, w.barrelLen);
-  gunBody.material.color.setHex(w.color);
+  buildWeaponModel(key);
 
   document.getElementById('weapon-name').textContent = w.name;
   document.getElementById('mag-size').textContent = w.magSize;
@@ -180,32 +228,58 @@ function setScope(active) {
   gunGroup.visible = !(active && currentWeaponKey === 'operator');
 }
 
-// --- VALORANT TRAINING BOTS (HEAD + BODY HITBOXES) ---
+// --- REDESIGNED VALORANT TRAINING BOTS (LEGS, TORSO, SHOULDERS, HEAD + VISOR) ---
 const bots = [];
-const hitTargets = []; // All shootable meshes (head & body)
+const hitTargets = [];
 
 function createBot(x, z) {
   const botGroup = new THREE.Group();
   botGroup.position.set(x, 0, z);
 
-  // Body (Torso)
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6 });
-  const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.25, 0.4), bodyMat);
-  bodyMesh.position.y = 0.85;
-
-  // Head (Crit hitbox)
-  const headMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
-  const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), headMat);
-  headMesh.position.y = 1.72;
-
-  // Base pedestal
+  // Base pedestal & cyan ring
   const baseMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.45, 0.5, 0.2, 16),
-    new THREE.MeshStandardMaterial({ color: 0x1e293b })
+    new THREE.CylinderGeometry(0.46, 0.54, 0.16, 20),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a })
   );
-  baseMesh.position.y = 0.1;
+  baseMesh.position.y = 0.08;
 
-  botGroup.add(bodyMesh, headMesh, baseMesh);
+  const ringMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.49, 0.49, 0.05, 20),
+    new THREE.MeshStandardMaterial({ color: 0x00e5ff })
+  );
+  ringMesh.position.y = 0.16;
+
+  // Legs
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.55, 0.28), legMat);
+  leftLeg.position.set(-0.18, 0.42, 0);
+  const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.55, 0.28), legMat);
+  rightLeg.position.set(0.18, 0.42, 0);
+
+  // Body (Torso hitbox)
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2563eb });
+  const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.85, 0.38), bodyMat);
+  bodyMesh.position.y = 1.1;
+
+  // Shoulder pads (visual armor)
+  const shoulderMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa });
+  const leftShoulder = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 0.42), shoulderMat);
+  leftShoulder.position.set(-0.5, 1.35, 0);
+  const rightShoulder = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 0.42), shoulderMat);
+  rightShoulder.position.set(0.5, 1.35, 0);
+
+  // Head (Crit hitbox) + Visor
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
+  const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), headMat);
+  headMesh.position.y = 1.76;
+
+  const visorMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.4, 0.1, 0.22),
+    new THREE.MeshStandardMaterial({ color: 0xff4655 })
+  );
+  visorMesh.position.set(0, 1.78, 0.11);
+
+  botGroup.add(baseMesh, ringMesh, leftLeg, rightLeg, bodyMesh, leftShoulder, rightShoulder, headMesh, visorMesh);
   scene.add(botGroup);
 
   const botData = {
@@ -225,22 +299,20 @@ function createBot(x, z) {
 
 function respawnBot(bot) {
   bot.hp = 100;
-  bot.bodyMesh.material.color.setHex(0x3b82f6);
+  bot.bodyMesh.material.color.setHex(0x2563eb);
   bot.headMesh.material.color.setHex(0xfacc15);
 
-  // Random position inside the bot arena (away from walls)
   bot.group.position.x = (Math.random() - 0.5) * 18;
   bot.group.position.z = -3 - Math.random() * 12;
 }
 
-// Spawn 5 bots like Valorant's open range
 for (let i = 0; i < 5; i++) {
   const b = createBot((i - 2) * 3.5, -8);
   respawnBot(b);
 }
 
 // --- GAME MODES (PRACTICE VS TIMED 30S) ---
-let gameMode = 'practice'; // 'practice' | 'timed'
+let gameMode = 'practice';
 let score = 0;
 let timeLeft = 30;
 let timerInterval = null;
@@ -271,7 +343,7 @@ function setGameMode(mode) {
     timeLeft = 30;
     timerEl.textContent = `${timeLeft}s`;
     timerInterval = setInterval(() => {
-      if (!shopModal.classList.contains('hidden')) return; // Pause timer while shop is open
+      if (!shopModal.classList.contains('hidden')) return;
       timeLeft -= 1;
       timerEl.textContent = `${timeLeft}s`;
       if (timeLeft <= 0) {
@@ -311,11 +383,9 @@ function shoot() {
   updateAmmoUI();
   sfx.playGunshot(currentWeaponKey);
 
-  // Gun kickback & camera recoil
   gunGroup.position.z = -0.43;
   pitch = Math.min(Math.PI / 2 - 0.05, pitch + w.recoil);
 
-  // Raycast from center crosshair
   raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
   const hits = raycaster.intersectObjects(hitTargets);
 
@@ -333,11 +403,10 @@ function shoot() {
       sfx.playBodyHit();
     }
 
-    // Flash white on hit
     hitObj.material.color.setHex(0xffffff);
     setTimeout(() => {
       if (bot.hp > 0) {
-        hitObj.material.color.setHex(isHead ? 0xfacc15 : 0x3b82f6);
+        hitObj.material.color.setHex(isHead ? 0xfacc15 : 0x2563eb);
       }
     }, 90);
 
@@ -440,20 +509,16 @@ window.addEventListener('resize', () => {
 function animate() {
   requestAnimationFrame(animate);
 
-  // Full-auto fire support (Vandal)
   if (isMouseDown && WEAPONS[currentWeaponKey].auto) {
     shoot();
   }
 
-  // Smoothly return gun viewmodel after recoil
   gunGroup.position.z += (-0.55 - gunGroup.position.z) * 0.2;
 
-  // Apply camera rotation
   camera.rotation.order = 'YXZ';
   camera.rotation.y = yaw;
   camera.rotation.x = pitch;
 
-  // Player movement clamped inside solid room walls
   if (document.pointerLockElement === renderer.domElement) {
     const speed = 0.11;
     const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -464,7 +529,6 @@ function animate() {
     if (keys['KeyD']) camera.position.addScaledVector(right, speed);
     if (keys['KeyA']) camera.position.addScaledVector(right, -speed);
 
-    // Wall collision clamp (cannot pass walls or shooting counter)
     camera.position.x = Math.max(ROOM_BOUNDS.minX, Math.min(ROOM_BOUNDS.maxX, camera.position.x));
     camera.position.z = Math.max(ROOM_BOUNDS.minZ, Math.min(ROOM_BOUNDS.maxZ, camera.position.z));
   }
