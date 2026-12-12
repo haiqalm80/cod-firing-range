@@ -241,6 +241,11 @@ body {
   border-color: #ff4655;
 }
 
+#strafe-toggle-btn.active {
+  background: #163244;
+  border-color: #00e5ff;
+}
+
 .tag {
   font-size: 10px;
   color: #ff4655;

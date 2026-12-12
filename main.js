@@ -3,7 +3,7 @@ import { sfx } from './sound.js';
 
 // --- SCENE & CAMERA ---
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1e293b); // Deep slate sky for high contrast
+scene.background = new THREE.Color(0x1e293b);
 scene.fog = new THREE.Fog(0x1e293b, 30, 80);
 
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 120);
@@ -25,15 +25,15 @@ scene.add(sun);
 const ROOM_BOUNDS = {
   minX: -11.2,
   maxX: 11.2,
-  minZ: 5.2,   // Cannot walk past shooting bay barrier into bot arena
-  maxZ: 11.2   // Cannot walk through rear wall
+  minZ: 5.2,
+  maxZ: 11.2
 };
 
-const wallMat = new THREE.MeshStandardMaterial({ color: 0x141920, roughness: 0.8 });   // Dark charcoal walls
-const trimLightMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });               // High-contrast light trim
-const trimCyanMat = new THREE.MeshStandardMaterial({ color: 0x00e5ff });                // Bright cyan contrast line
-const floorMat = new THREE.MeshStandardMaterial({ color: 0x3b4450, roughness: 0.7 });   // Medium slate floor
-const accentRedMat = new THREE.MeshStandardMaterial({ color: 0xff4655 });               // Valorant red accent
+const wallMat = new THREE.MeshStandardMaterial({ color: 0x141920, roughness: 0.8 });
+const trimLightMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });
+const trimCyanMat = new THREE.MeshStandardMaterial({ color: 0x00e5ff });
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x3b4450, roughness: 0.7 });
+const accentRedMat = new THREE.MeshStandardMaterial({ color: 0xff4655 });
 
 function addBox(w, h, d, x, y, z, mat) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -47,12 +47,12 @@ addBox(24, 0.5, 30, 0, -0.25, -3, floorMat);
 addBox(24, 0.5, 9, 0, 5.2, 8, wallMat);
 
 // 4 Solid Outer Walls
-addBox(24, 6, 0.8, 0, 3, -18, wallMat);   // Far back wall
-addBox(24, 6, 0.8, 0, 3, 12, wallMat);    // Rear wall
-addBox(0.8, 6, 30, -12, 3, -3, wallMat);  // Left wall
-addBox(0.8, 6, 30, 12, 3, -3, wallMat);   // Right wall
+addBox(24, 6, 0.8, 0, 3, -18, wallMat);
+addBox(24, 6, 0.8, 0, 3, 12, wallMat);
+addBox(0.8, 6, 30, -12, 3, -3, wallMat);
+addBox(0.8, 6, 30, 12, 3, -3, wallMat);
 
-// High-Contrast Wall Bands (Light top border + Cyan mid stripe + Red base)
+// High-Contrast Wall Bands
 addBox(23.6, 0.35, 0.86, 0, 5.6, -17.9, trimLightMat);
 addBox(23.6, 0.22, 0.86, 0, 2.2, -17.9, trimCyanMat);
 addBox(23.6, 0.35, 0.86, 0, 0.4, -17.9, accentRedMat);
@@ -65,7 +65,7 @@ addBox(0.86, 0.35, 29.6, 11.9, 5.6, -3, trimLightMat);
 addBox(0.86, 0.22, 29.6, 11.9, 2.2, -3, trimCyanMat);
 addBox(0.86, 0.35, 29.6, 11.9, 0.4, -3, accentRedMat);
 
-// Shooting Bay Counter / Barrier (Z = 4.5)
+// Shooting Bay Counter / Barrier
 addBox(24, 1.05, 0.8, 0, 0.525, 4.5, wallMat);
 addBox(24, 0.14, 0.9, 0, 1.08, 4.5, trimCyanMat);
 
@@ -142,28 +142,24 @@ function buildWeaponModel(key) {
   clearGunGroup();
 
   if (key === 'classic') {
-    // Compact semi-auto pistol
-    makeGunPart(0.08, 0.11, 0.34, 0, 0.03, -0.05, 0x334155);     // Slide
-    makeGunPart(0.084, 0.025, 0.35, 0, 0.08, -0.05, 0x00e5ff);    // Top rail accent
-    makeGunPart(0.07, 0.16, 0.09, 0, -0.08, 0.07, 0x1e293b, 0.22); // Grip
-    makeGunPart(0.03, 0.03, 0.04, 0, 0.095, -0.2, 0xff4655);     // Front sight
+    makeGunPart(0.08, 0.11, 0.34, 0, 0.03, -0.05, 0x334155);
+    makeGunPart(0.084, 0.025, 0.35, 0, 0.08, -0.05, 0x00e5ff);
+    makeGunPart(0.07, 0.16, 0.09, 0, -0.08, 0.07, 0x1e293b, 0.22);
+    makeGunPart(0.03, 0.03, 0.04, 0, 0.095, -0.2, 0xff4655);
   } else if (key === 'vandal') {
-    // Full-auto assault rifle
-    makeGunPart(0.1, 0.12, 0.56, 0, 0.02, -0.08, 0x1e293b);      // Main receiver
-    makeGunPart(0.055, 0.055, 0.32, 0, 0.025, -0.46, 0x475569);   // Barrel
-    makeGunPart(0.09, 0.11, 0.28, 0, -0.01, 0.32, 0x334155);      // Stock
-    makeGunPart(0.065, 0.17, 0.08, 0, -0.11, -0.16, 0xff4655, -0.15); // Curved-style mag
-    makeGunPart(0.065, 0.14, 0.08, 0, -0.08, 0.08, 0x0f172a, 0.22);   // Pistol grip
-    makeGunPart(0.08, 0.025, 0.24, 0, 0.09, -0.06, 0x00e5ff);     // Optic rail
+    makeGunPart(0.1, 0.12, 0.56, 0, 0.02, -0.08, 0x1e293b);
+    makeGunPart(0.055, 0.055, 0.32, 0, 0.025, -0.46, 0x475569);
+    makeGunPart(0.09, 0.11, 0.28, 0, -0.01, 0.32, 0x334155);
+    makeGunPart(0.065, 0.17, 0.08, 0, -0.11, -0.16, 0xff4655, -0.15);
+    makeGunPart(0.065, 0.14, 0.08, 0, -0.08, 0.08, 0x0f172a, 0.22);
+    makeGunPart(0.08, 0.025, 0.24, 0, 0.09, -0.06, 0x00e5ff);
   } else if (key === 'operator') {
-    // Heavy long-barrel sniper rifle + scope
-    makeGunPart(0.11, 0.13, 0.66, 0, 0.02, -0.06, 0x2a161b);      // Heavy receiver
-    makeGunPart(0.045, 0.045, 0.52, 0, 0.025, -0.62, 0x0f172a);   // Long sniper barrel
-    makeGunPart(0.095, 0.12, 0.32, 0, -0.01, 0.38, 0xff4655);      // Sniper stock
-    makeGunPart(0.07, 0.14, 0.08, 0, -0.09, -0.14, 0x1e293b);      // Magazine
-    makeGunPart(0.07, 0.13, 0.08, 0, -0.08, 0.12, 0x0f172a, 0.2);    // Grip
+    makeGunPart(0.11, 0.13, 0.66, 0, 0.02, -0.06, 0x2a161b);
+    makeGunPart(0.045, 0.045, 0.52, 0, 0.025, -0.62, 0x0f172a);
+    makeGunPart(0.095, 0.12, 0.32, 0, -0.01, 0.38, 0xff4655);
+    makeGunPart(0.07, 0.14, 0.08, 0, -0.09, -0.14, 0x1e293b);
+    makeGunPart(0.07, 0.13, 0.08, 0, -0.08, 0.12, 0x0f172a, 0.2);
 
-    // Scope tube & rings
     const scope = new THREE.Mesh(
       new THREE.CylinderGeometry(0.036, 0.036, 0.36, 14),
       new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.25 })
@@ -228,7 +224,7 @@ function setScope(active) {
   gunGroup.visible = !(active && currentWeaponKey === 'operator');
 }
 
-// --- REDESIGNED VALORANT TRAINING BOTS (LEGS, TORSO, SHOULDERS, HEAD + VISOR) ---
+// --- REDESIGNED VALORANT TRAINING BOTS ---
 const bots = [];
 const hitTargets = [];
 
@@ -236,7 +232,6 @@ function createBot(x, z) {
   const botGroup = new THREE.Group();
   botGroup.position.set(x, 0, z);
 
-  // Base pedestal & cyan ring
   const baseMesh = new THREE.Mesh(
     new THREE.CylinderGeometry(0.46, 0.54, 0.16, 20),
     new THREE.MeshStandardMaterial({ color: 0x0f172a })
@@ -249,26 +244,22 @@ function createBot(x, z) {
   );
   ringMesh.position.y = 0.16;
 
-  // Legs
   const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
   const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.55, 0.28), legMat);
   leftLeg.position.set(-0.18, 0.42, 0);
   const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.55, 0.28), legMat);
   rightLeg.position.set(0.18, 0.42, 0);
 
-  // Body (Torso hitbox)
   const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2563eb });
   const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.85, 0.38), bodyMat);
   bodyMesh.position.y = 1.1;
 
-  // Shoulder pads (visual armor)
   const shoulderMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa });
   const leftShoulder = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 0.42), shoulderMat);
   leftShoulder.position.set(-0.5, 1.35, 0);
   const rightShoulder = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 0.42), shoulderMat);
   rightShoulder.position.set(0.5, 1.35, 0);
 
-  // Head (Crit hitbox) + Visor
   const headMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
   const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), headMat);
   headMesh.position.y = 1.76;
@@ -286,7 +277,9 @@ function createBot(x, z) {
     group: botGroup,
     bodyMesh,
     headMesh,
-    hp: 100
+    hp: 100,
+    strafeDir: Math.random() < 0.5 ? -1 : 1,
+    strafeSpeed: 0.035 + Math.random() * 0.025
   };
 
   bodyMesh.userData = { bot: botData, part: 'body' };
@@ -301,6 +294,7 @@ function respawnBot(bot) {
   bot.hp = 100;
   bot.bodyMesh.material.color.setHex(0x2563eb);
   bot.headMesh.material.color.setHex(0xfacc15);
+  bot.strafeDir = Math.random() < 0.5 ? -1 : 1;
 
   bot.group.position.x = (Math.random() - 0.5) * 18;
   bot.group.position.z = -3 - Math.random() * 12;
@@ -354,6 +348,21 @@ function setGameMode(mode) {
     }, 1000);
   }
 }
+
+// --- BOT STRAFING TOGGLE ---
+let botStrafeEnabled = false;
+const strafeBtn = document.getElementById('strafe-toggle-btn');
+
+function setBotStrafe(enabled) {
+  sfx.unlock();
+  botStrafeEnabled = enabled;
+  strafeBtn.classList.toggle('active', enabled);
+  strafeBtn.innerHTML = enabled
+    ? '<strong>BOT STRAFING: ON</strong><span>Bots strafe left &amp; right in the arena</span>'
+    : '<strong>BOT STRAFING: OFF</strong><span>Bots stay in place until eliminated</span>';
+}
+
+strafeBtn.addEventListener('click', () => setBotStrafe(!botStrafeEnabled));
 
 // --- SHOOTING & HIT DETECTION ---
 const raycaster = new THREE.Raycaster();
@@ -443,7 +452,9 @@ function toggleShop(forceState) {
 document.getElementById('close-shop').addEventListener('click', () => toggleShop(false));
 
 document.querySelectorAll('.mode-btn').forEach((btn) => {
-  btn.addEventListener('click', () => setGameMode(btn.dataset.mode));
+  if (btn.dataset.mode) {
+    btn.addEventListener('click', () => setGameMode(btn.dataset.mode));
+  }
 });
 
 document.querySelectorAll('.weapon-btn').forEach((btn) => {
@@ -511,6 +522,22 @@ function animate() {
 
   if (isMouseDown && WEAPONS[currentWeaponKey].auto) {
     shoot();
+  }
+
+  // Strafe bots left and right inside arena bounds
+  if (botStrafeEnabled && roundActive && shopModal.classList.contains('hidden')) {
+    const minBotX = -10.5;
+    const maxBotX = 10.5;
+    for (const bot of bots) {
+      bot.group.position.x += bot.strafeDir * bot.strafeSpeed;
+      if (bot.group.position.x <= minBotX) {
+        bot.group.position.x = minBotX;
+        bot.strafeDir = 1;
+      } else if (bot.group.position.x >= maxBotX) {
+        bot.group.position.x = maxBotX;
+        bot.strafeDir = -1;
+      }
+    }
   }
 
   gunGroup.position.z += (-0.55 - gunGroup.position.z) * 0.2;
