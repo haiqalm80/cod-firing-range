@@ -227,6 +227,9 @@ function setScope(active) {
 // --- REDESIGNED VALORANT TRAINING BOTS ---
 const bots = [];
 const hitTargets = [];
+let activeTimedBot = null;
+let botLifeRemainingMs = 2000;
+let lastBotTickTime = performance.now();
 
 function createBot(x, z) {
   const botGroup = new THREE.Group();
@@ -290,6 +293,31 @@ function createBot(x, z) {
   return botData;
 }
 
+function setBotActiveInArena(bot, active) {
+  bot.group.visible = active;
+  bot.bodyMesh.visible = active;
+  bot.headMesh.visible = active;
+}
+
+function hideAllBots() {
+  activeTimedBot = null;
+  for (const bot of bots) {
+    setBotActiveInArena(bot, false);
+  }
+}
+
+function showAllBotsForPractice() {
+  activeTimedBot = null;
+  for (let i = 0; i < bots.length; i++) {
+    const bot = bots[i];
+    setBotActiveInArena(bot, true);
+    bot.hp = 100;
+    bot.bodyMesh.material.color.setHex(0x2563eb);
+    bot.headMesh.material.color.setHex(0xfacc15);
+    bot.group.position.set((i - 2) * 3.5, 0, -8);
+  }
+}
+
 function respawnBot(bot) {
   bot.hp = 100;
   bot.bodyMesh.material.color.setHex(0x2563eb);
@@ -300,30 +328,62 @@ function respawnBot(bot) {
   bot.group.position.z = -3 - Math.random() * 12;
 }
 
-for (let i = 0; i < 5; i++) {
-  const b = createBot((i - 2) * 3.5, -8);
-  respawnBot(b);
+function spawnNextTimedBot(previousBot = null) {
+  if (!roundActive || isStartingDrill || gameMode !== 'timed') return;
+
+  const candidates = bots.filter((b) => b !== previousBot);
+  const nextBot = candidates.length > 0
+    ? candidates[Math.floor(Math.random() * candidates.length)]
+    : bots[0];
+
+  for (const bot of bots) {
+    setBotActiveInArena(bot, bot === nextBot);
+  }
+
+  respawnBot(nextBot);
+  activeTimedBot = nextBot;
+  botLifeRemainingMs = 2000; // 2 seconds before disappearing if not hit
+  lastBotTickTime = performance.now();
 }
 
-// --- GAME MODES (PRACTICE VS TIMED 30S) & SUMMARY ---
+for (let i = 0; i < 5; i++) {
+  createBot((i - 2) * 3.5, -8);
+}
+showAllBotsForPractice();
+
+// --- GAME MODES (PRACTICE VS TIMED 30S), COUNTDOWN & SUMMARY ---
 let gameMode = 'practice';
 let score = 0;
 let shotsFired = 0;
 let shotsHit = 0;
 let timeLeft = 30;
 let timerInterval = null;
+let countdownInterval = null;
+let isStartingDrill = false;
 let roundActive = true;
 
 const scoreEl = document.getElementById('score');
 const timerEl = document.getElementById('timer');
 const modeLabelEl = document.getElementById('mode-label');
 
+const preCountdownEl = document.getElementById('pre-countdown');
+const preCountdownNumEl = document.getElementById('pre-countdown-num');
+
 const summaryModal = document.getElementById('summary-modal');
 const summaryKillsEl = document.getElementById('summary-kills');
 const summaryAccuracyEl = document.getElementById('summary-accuracy');
 const summaryShotsEl = document.getElementById('summary-shots');
 
+function clearDrillTimers() {
+  clearInterval(timerInterval);
+  clearInterval(countdownInterval);
+  isStartingDrill = false;
+  preCountdownEl.classList.add('hidden');
+}
+
 function openSummaryModal() {
+  clearDrillTimers();
+  hideAllBots();
   const accuracy = shotsFired > 0 ? ((shotsHit / shotsFired) * 100).toFixed(1) : '0.0';
   summaryKillsEl.textContent = String(score);
   summaryAccuracyEl.textContent = `${accuracy}%`;
@@ -336,40 +396,74 @@ function openSummaryModal() {
   if (document.pointerLockElement) document.exitPointerLock();
 }
 
+function beginThirtySecondClock() {
+  roundActive = true;
+  timeLeft = 30;
+  timerEl.textContent = `${timeLeft}s`;
+  spawnNextTimedBot();
+
+  timerInterval = setInterval(() => {
+    if (!shopModal.classList.contains('hidden') || !summaryModal.classList.contains('hidden')) return;
+    timeLeft -= 1;
+    timerEl.textContent = `${timeLeft}s`;
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      roundActive = false;
+      timerEl.textContent = '0s';
+      openSummaryModal();
+    }
+  }, 1000);
+}
+
+function startTimedDrillWithCountdown() {
+  clearDrillTimers();
+  hideAllBots();
+  isStartingDrill = true;
+  roundActive = false;
+  timeLeft = 30;
+  timerEl.textContent = '30s (READY)';
+
+  let count = 3;
+  preCountdownNumEl.textContent = String(count);
+  preCountdownEl.classList.remove('hidden');
+
+  countdownInterval = setInterval(() => {
+    count -= 1;
+    if (count > 0) {
+      preCountdownNumEl.textContent = String(count);
+    } else if (count === 0) {
+      preCountdownNumEl.textContent = 'GO!';
+    } else {
+      clearInterval(countdownInterval);
+      isStartingDrill = false;
+      preCountdownEl.classList.add('hidden');
+      beginThirtySecondClock();
+    }
+  }, 800);
+}
+
 function setGameMode(mode) {
   sfx.unlock();
   gameMode = mode;
-  clearInterval(timerInterval);
+  clearDrillTimers();
   score = 0;
   shotsFired = 0;
   shotsHit = 0;
   scoreEl.textContent = '0';
-  roundActive = true;
   summaryModal.classList.add('hidden');
-  bots.forEach(respawnBot);
 
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.mode === mode);
   });
 
   if (mode === 'practice') {
+    roundActive = true;
     modeLabelEl.textContent = 'PRACTICE (NO TIMER)';
     timerEl.textContent = '∞';
+    showAllBotsForPractice();
   } else {
     modeLabelEl.textContent = 'TIMED DRILL (30S)';
-    timeLeft = 30;
-    timerEl.textContent = `${timeLeft}s`;
-    timerInterval = setInterval(() => {
-      if (!shopModal.classList.contains('hidden') || !summaryModal.classList.contains('hidden')) return;
-      timeLeft -= 1;
-      timerEl.textContent = `${timeLeft}s`;
-      if (timeLeft <= 0) {
-        clearInterval(timerInterval);
-        roundActive = false;
-        timerEl.textContent = '0s';
-        openSummaryModal();
-      }
-    }, 1000);
+    startTimedDrillWithCountdown();
   }
 }
 
@@ -411,7 +505,7 @@ function showHitmarker(isHeadshot) {
 }
 
 function shoot() {
-  if (!roundActive || isReloading) return;
+  if (!roundActive || isStartingDrill || isReloading) return;
   const w = WEAPONS[currentWeaponKey];
   const now = performance.now();
   if (now - lastShotTime < w.fireRate) return;
@@ -430,8 +524,9 @@ function shoot() {
   gunGroup.position.z = -0.43;
   pitch = Math.min(Math.PI / 2 - 0.05, pitch + w.recoil);
 
+  const visibleTargets = hitTargets.filter((mesh) => mesh.visible);
   raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-  const hits = raycaster.intersectObjects(hitTargets);
+  const hits = raycaster.intersectObjects(visibleTargets);
 
   if (hits.length > 0) {
     const hitObj = hits[0].object;
@@ -458,7 +553,11 @@ function shoot() {
     if (bot.hp <= 0) {
       score += 1;
       scoreEl.textContent = score;
-      respawnBot(bot);
+      if (gameMode === 'timed') {
+        spawnNextTimedBot(bot);
+      } else {
+        respawnBot(bot);
+      }
     }
   }
 }
@@ -483,6 +582,7 @@ function toggleShop(forceState) {
     setScope(false);
     if (document.pointerLockElement) document.exitPointerLock();
   } else {
+    lastBotTickTime = performance.now();
     shopModal.classList.add('hidden');
     renderer.domElement.requestPointerLock();
   }
@@ -556,18 +656,32 @@ window.addEventListener('resize', () => {
 });
 
 // --- MAIN LOOP ---
-function animate() {
+function animate(now = performance.now()) {
   requestAnimationFrame(animate);
+
+  const deltaMs = Math.min(100, now - lastBotTickTime);
+  lastBotTickTime = now;
+
+  const isPaused = !shopModal.classList.contains('hidden') || !summaryModal.classList.contains('hidden');
+
+  // 2-second per-bot lifetime in Timed Drill mode
+  if (gameMode === 'timed' && roundActive && !isStartingDrill && !isPaused && activeTimedBot) {
+    botLifeRemainingMs -= deltaMs;
+    if (botLifeRemainingMs <= 0) {
+      spawnNextTimedBot(activeTimedBot);
+    }
+  }
 
   if (isMouseDown && WEAPONS[currentWeaponKey].auto) {
     shoot();
   }
 
-  // Strafe bots left and right inside arena bounds
-  if (botStrafeEnabled && roundActive && shopModal.classList.contains('hidden') && summaryModal.classList.contains('hidden')) {
+  // Strafe active bot(s) left and right inside arena bounds
+  if (botStrafeEnabled && roundActive && !isStartingDrill && !isPaused) {
     const minBotX = -10.5;
     const maxBotX = 10.5;
-    for (const bot of bots) {
+    const movingBots = gameMode === 'timed' ? (activeTimedBot ? [activeTimedBot] : []) : bots;
+    for (const bot of movingBots) {
       bot.group.position.x += bot.strafeDir * bot.strafeSpeed;
       if (bot.group.position.x <= minBotX) {
         bot.group.position.x = minBotX;

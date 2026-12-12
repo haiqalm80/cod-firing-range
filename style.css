@@ -156,6 +156,39 @@ body {
   z-index: 10;
 }
 
+/* Pre-Drill Countdown Overlay */
+#pre-countdown {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 16, 24, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 25;
+}
+
+#pre-countdown.hidden {
+  display: none;
+}
+
+#pre-countdown-num {
+  font-size: 84px;
+  font-weight: 900;
+  color: #00e5ff;
+  text-shadow: 0 0 24px rgba(0, 229, 255, 0.45);
+  line-height: 1;
+}
+
+#pre-countdown-sub {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #ff4655;
+}
+
 /* Shop Modal (Press B) */
 #shop-modal {
   position: fixed;
@@ -288,10 +321,4 @@ body {
   padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.summary-card strong {
-  font-size: 24px;
-  color: #ece8e1;
-}
+  gap:
